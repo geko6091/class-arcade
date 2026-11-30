@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Class Arcade — Play Squad Siege & HTML5 Games</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Class Arcade">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elev: #131c2e;
+      --card: #172236;
+      --accent: #00d2ff;
+      --accent-2: #ff6b35;
+      --green: #38ef7d;
+      --text: #f2f6fc;
+      --muted: #94a7c2;
+      --radius: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #182742 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* Sticky Top Navbar optimized for 2021 iPad 10.2" width (810px portrait / 1080px landscape) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(12px + var(--safe-top)) 20px 12px;
+      background: rgba(11, 16, 27, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 900;
+      font-size: 21px;
+      letter-spacing: 0.6px;
+      flex-shrink: 0;
+    }
+    .brand-pill {
+      background: linear-gradient(135deg, var(--accent), #2472fc);
+      color: #04101e;
+      font-weight: 900;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(0, 210, 255, 0.3);
+    }
+    .search-wrap {
+      flex: 1;
+      max-width: 380px;
+    }
+    .search-wrap input {
+      width: 100%;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .btn-add {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 210, 255, 0.45);
+      background: rgba(0, 210, 255, 0.14);
+      color: #7ee7ff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-add:active {
+      transform: scale(0.95);
+      background: rgba(0, 210, 255, 0.25);
+    }
+
+    /* Category Bar (44px+ touch targets for iPad fingers) */
+    .cats {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px 6px;
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.15s, color 0.15s;
+    }
+    .cat-pill.active, .cat-pill:active {
+      background: var(--accent);
+      color: #041222;
+      border-color: var(--accent);
+      transform: scale(0.96);
+    }
+
+    /* Poki-Style Bento Grid Container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px calc(44px + var(--safe-bot));
+    }
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      grid-auto-rows: 175px;
+      grid-auto-flow: dense;
+      gap: 16px;
+    }
+
+    /* Game Tile Styling */
+    .tile {
+      position: relative;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      padding: 15px;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tile:active {
+      transform: scale(0.97);
+    }
+    .tile:hover {
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(0, 210, 255, 0.18);
+    }
+    .tile.wide {
+      grid-column: span 2;
+    }
+    .tile.hero {
+      grid-column: span 2;
+      grid-row: span 2;
+      padding: 22px;
+      border-color: rgba(0, 210, 255, 0.45);
+    }
+    @media (min-width: 740px) {
+      .tile.hero {
+        grid-column: span 3;
+        grid-row: span 2;
+      }
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      z-index: 2;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.18);
+      color: #7ee7ff;
+      border: 1px solid rgba(126, 231, 255, 0.35);
+    }
+    .tag.hot {
+      background: rgba(255, 107, 53, 0.24);
+      color: #ffa37e;
+      border-color: rgba(255, 107, 53, 0.45);
+    }
+    .tag.local {
+      background: rgba(56, 239, 125, 0.2);
+      color: #69f0ae;
+      border-color: rgba(56, 239, 125, 0.4);
+    }
+
+    .hero-body {
+      z-index: 2;
+      margin: 6px 0;
+    }
+    .hero-title {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      margin: 0 0 6px;
+      color: #7ee7ff;
+      text-shadow: 0 2px 16px rgba(0, 210, 255, 0.35);
+    }
+    .hero-desc {
+      margin: 0;
+      color: #c2d1e6;
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 470px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      z-index: 2;
+    }
+    .btn-play {
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #00d2ff, #2472fc);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 180, 255, 0.35);
+    }
+    .room-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.42);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .room-box input {
+      width: 92px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      color: #7ee7ff;
+      font-weight: 900;
+      font-size: 15px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .room-box button {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: none;
+      background: #24507a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tile-icon {
+      font-size: 46px;
+      line-height: 1;
+      margin: auto 0 6px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+    .tile.hero .tile-bg-icon {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      font-size: 86px;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    .tile-title {
+      font-weight: 800;
+      font-size: 16px;
+      margin: 0 0 3px;
+      color: #fff;
+    }
+    .tile-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.3;
+    }
+    .tile-del {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.55);
+      color: #ff8a80;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    /* "+ Add New Game" Tile in Grid */
+    .tile.add-tile {
+      border: 2px dashed rgba(0, 210, 255, 0.38);
+      background: rgba(0, 210, 255, 0.05);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Info Bar for 2021 iPad Classmates */
+    .tip-bar {
+      margin-top: 22px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tip-bar b { color: #fff; }
+
+    /* Fullscreen Game Player Overlay */
+    #player {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000;
+      display: none;
+    }
+    #player.active {
+      display: block;
+    }
+    #game-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    /* Placed top-center so it never collides with Squad Siege's top-left wave HUD,
+       top-right minimap, bottom-left health bar, or bottom-right touch buttons */
+    #hud-pill {
+      position: fixed;
+      top: calc(8px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 102;
+      display: flex;
+      gap: 6px;
+      background: rgba(11, 16, 27, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #hud-pill button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #hud-pill button:active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Easy HTML Game Uploader Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 8, 16, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: min(620px, 96vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #141e30;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #7ee7ff;
+    }
+    .close-x {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-full {
+      grid-column: 1 / -1;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .modal input, .modal select, .modal textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #0c1320;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .modal textarea {
+      height: 110px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .file-drop {
+      border: 2px dashed rgba(0, 210, 255, 0.45);
+      background: rgba(0, 210, 255, 0.06);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .file-drop input {
+      display: none;
+    }
+    .gh-details {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .gh-details summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+      color: #7ee7ff;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-primary {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #00d2ff, #2472fc);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 13px;
+      border: 1px solid rgba(56, 239, 125, 0.45);
+      background: rgba(56, 239, 125, 0.14);
+      color: #69f0ae;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #upload-status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #7ee7ff;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="brand" onclick="closeGame(); return false;">
+      <span class="brand-pill">PLAY</span>
+      <span id="site-title">CLASS ARCADE</span>
+    </a>
+    <div class="search-wrap">
+      <input type="search" id="search" placeholder="Search games..." oninput="renderGrid()">
+    </div>
+    <div class="nav-actions">
+      <button class="btn-add" onclick="openUploader()">&#10133; Add HTML Game</button>
+    </div>
+  </header>
+
+  <nav class="cats" id="cats">
+    <button class="cat-pill active" data-cat="all" onclick="setCat('all', this)">&#127918; All Games</button>
+    <button class="cat-pill" data-cat="multiplayer" onclick="setCat('multiplayer', this)">&#127760; Multiplayer &amp; LAN</button>
+    <button class="cat-pill" data-cat="fps" onclick="setCat('fps', this)">&#127919; FPS &amp; Action</button>
+    <button class="cat-pill" data-cat="coop" onclick="setCat('coop', this)">&#128737;&#65039; Co-op Waves</button>
+    <button class="cat-pill" data-cat="duel" onclick="setCat('duel', this)">&#9876;&#65039; 1v1 Duel</button>
+    <button class="cat-pill" data-cat="arcade" onclick="setCat('arcade', this)">&#128377;&#65039; Arcade &amp; Puzzle</button>
+  </nav>
+
+  <main>
+    <div class="bento" id="grid"></div>
+
+    <div class="tip-bar">
+      <div><b>2021 iPad Fullscreen App Mode:</b> Tap Safari's <b>Share</b> button &rarr; <b>Add to Home Screen</b> for a 100% fullscreen arcade without the address bar.</div>
+      <div><b>Easy Uploading:</b> Tap <b>+ Add HTML Game</b> (top right) to test `.html` files instantly or push them live to GitHub.</div>
+    </div>
+  </main>
+
+  <!-- FULLSCREEN GAME OVERLAY -->
+  <div id="player">
+    <div id="hud-pill">
+      <button onclick="closeGame()">&#8592; Lobby</button>
+      <button onclick="reloadGame()">&#8635; Restart</button>
+      <button onclick="openStandalone()">Full Tab &#8599;</button>
+    </div>
+    <iframe id="game-frame" allow="autoplay; fullscreen; clipboard-read; clipboard-write; web-share; gamepad"></iframe>
+  </div>
+
+  <!-- EASY HTML GAME UPLOADER MODAL -->
+  <div class="modal-backdrop" id="uploader-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>&#10133; Add New HTML Game</h2>
+        <button class="close-x" onclick="closeUploader()">&times;</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Game Title</label>
+          <input type="text" id="up-title" placeholder="e.g. Drift Arena" oninput="autoSlug()">
+        </div>
+        <div>
+          <label>File Name (.html)</label>
+          <input type="text" id="up-file" placeholder="e.g. drift-arena.html">
+        </div>
+        <div>
+          <label>Short Subtitle</label>
+          <input type="text" id="up-sub" placeholder="e.g. 3D Touch Racing">
+        </div>
+        <div>
+          <label>Icon Emoji &amp; Card Size</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="up-icon" value="🕹️" style="width:64px; text-align:center; font-size:20px;">
+            <select id="up-size">
+              <option value="normal">Standard (1x1)</option>
+              <option value="wide">Wide (2x1)</option>
+              <option value="hero">Hero Banner (3x2)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="up-cat">
+            <option value="arcade">Arcade &amp; Puzzle</option>
+            <option value="multiplayer">Multiplayer &amp; LAN</option>
+            <option value="fps">FPS &amp; Action</option>
+            <option value="coop">Co-op Waves</option>
+            <option value="duel">1v1 Duel</option>
+          </select>
+        </div>
+        <div>
+          <label>Badge Label</label>
+          <input type="text" id="up-badge" placeholder="e.g. New">
+        </div>
+
+        <div class="form-full">
+          <label>1. Pick an .HTML File from iPad Files (or Paste Code Below)</label>
+          <label class="file-drop" id="drop-label">
+            <input type="file" id="up-file-input" accept=".html,.htm" onchange="handleFilePick(this)">
+            <span id="file-pick-text">&#128194; Tap to choose an <b>.html</b> game file from your iPad</span>
+          </label>
+        </div>
+
+        <div class="form-full">
+          <label>Or Paste Raw HTML Game Code Straight from Chat</label>
+          <textarea id="up-code" placeholder="<!DOCTYPE html><html>..."></textarea>
+        </div>
+      </div>
+
+      <details class="gh-details" id="gh-box">
+        <summary>&#9881;&#65039; GitHub Auto-Publish Settings (One-Time Setup for Live Site Updates)</summary>
+        <p style="font-size:12px; color:var(--muted); margin:8px 0 10px;">
+          Fill this in once on your iPad to publish games live to all classmates in 1 tap. Your token is saved privately in your iPad's local storage.
+        </p>
+        <div class="form-grid">
+          <div>
+            <label>GitHub Username</label>
+            <input type="text" id="gh-owner" placeholder="e.g. alex-dev">
+          </div>
+          <div>
+            <label>Repository Name</label>
+            <input type="text" id="gh-repo" placeholder="e.g. class-arcade">
+          </div>
+          <div class="form-full">
+            <label>GitHub Personal Access Token (Fine-Grained with Contents: Read &amp; Write)</label>
+            <input type="password" id="gh-token" placeholder="github_pat_...">
+          </div>
+        </div>
+      </details>
+
+      <div id="upload-status"></div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="saveLocalGame()">&#128241; Save &amp; Play on This iPad</button>
+        <button class="btn-primary" onclick="publishToGitHub()">&#128640; Publish Live to GitHub Site</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default fallback catalog so index.html works even if opened directly as a local file
+    const DEFAULT_GAMES = [
+      {
+        id: 'squad-siege',
+        title: 'Squad Siege',
+        subtitle: 'Co-op Wave FPS & 1v1 Duel',
+        description: 'Co-op wave FPS roguelike & 1v1 arena duel. Pick from 5 classes (Gunner, Medic, Tank, Scout, Demo), unlock 23 upgrades, buy weapons, and play with classmates via 4-letter room code or WebRTC LAN.',
+        file: 'squad-siege.html',
+        icon: '🎯',
+        categories: ['multiplayer', 'fps', 'coop', 'duel'],
+        badge: 'Featured #1',
+        size: 'hero',
+        theme: 'linear-gradient(155deg, #132844 0%, #0b1322 100%)',
+        supportsRoomCode: true
+      },
+      {
+        id: 'squad-siege-duel',
+        title: 'Squad Siege: 1v1',
+        subtitle: 'First to 3 rounds vs friend or Bot',
+        file: 'squad-siege.html',
+        icon: '⚔️',
+        categories: ['multiplayer', 'fps', 'duel'],
+        badge: '1v1 Duel',
+        size: 'normal',
+        theme: 'linear-gradient(155deg, #2d1636 0%, #150d22 100%)'
+      },
+      {
+        id: 'squad-siege-boss',
+        title: 'Squad Siege: Co-op',
+        subtitle: 'Survive waves & boss every 5th round',
+        file: 'squad-siege.html',
+        icon: '💀',
+        categories: ['multiplayer', 'fps', 'coop'],
+        badge: 'Co-op Waves',
+        size: 'normal',
+        theme: 'linear-gradient(155deg, #361b16 0%, #1f0e0d 100%)'
+      }
+    ];
+
+    let catalog = [...DEFAULT_GAMES];
+    let localGames = [];
+    let currentCat = 'all';
+    let activeBlobUrl = null;
+    let activeGameUrl = 'squad-siege.html';
+
+    // IndexedDB helper for storing instant local HTML games on the iPad
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('ClassArcadeDB', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('games')) {
+            db.createObjectStore('games', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadLocalGames() {
+      try {
+        const db = await openDB();
+        return new Promise(resolve => {
+          const tx = db.transaction('games', 'readonly');
+          const req = tx.objectStore('games').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function deleteLocalGame(id, ev) {
+      ev.stopPropagation();
+      if (!confirm('Remove this locally saved game from this iPad?')) return;
+      const db = await openDB();
+      const tx = db.transaction('games', 'readwrite');
+      tx.objectStore('games').delete(id);
+      tx.oncomplete = async () => {
+        localGames = await loadLocalGames();
+        renderGrid();
+      };
+    }
+
+    // Load games.json + auto-discover any .html files committed to the GitHub repo
+    async function initPortal() {
+      // Load saved GitHub credentials into modal
+      const savedGH = JSON.parse(localStorage.getItem('arcade_gh') || '{}');
+      if (savedGH.owner) document.getElementById('gh-owner').value = savedGH.owner;
+      if (savedGH.repo) document.getElementById('gh-repo').value = savedGH.repo;
+      if (savedGH.token) document.getElementById('gh-token').value = savedGH.token;
+
+      // Auto-infer GitHub Pages owner/repo from URL if hosted on *.github.io
+      if (!savedGH.owner && location.hostname.endsWith('.github.io')) {
+        const owner = location.hostname.replace('.github.io', '');
+        const pathParts = location.pathname.split('/').filter(Boolean);
+        const repo = pathParts[0] || (owner + '.github.io');
+        document.getElementById('gh-owner').value = owner;
+        document.getElementById('gh-repo').value = repo;
+      }
+
+      try {
+        const res = await fetch('games.json?t=' + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          if (data.siteTitle) document.getElementById('site-title').textContent = data.siteTitle;
+          if (Array.isArray(data.games) && data.games.length) {
+            catalog = data.games;
+          }
+          if (data.github && data.github.owner && !document.getElementById('gh-owner').value) {
+            document.getElementById('gh-owner').value = data.github.owner;
+            document.getElementById('gh-repo').value = data.github.repo || '';
+          }
+        }
+      } catch (e) {
+        // Fallback to DEFAULT_GAMES when running offline or from file://
+      }
+
+      localGames = await loadLocalGames();
+      renderGrid();
+
+      // Auto-discover any extra .html files dropped into the GitHub repo
+      autoDiscoverGitHubFiles();
+    }
+
+    async function autoDiscoverGitHubFiles() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      if (!owner || !repo) return;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+        if (!res.ok) return;
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+        const knownFiles = new Set(catalog.map(g => g.file.toLowerCase()));
+        knownFiles.add('index.html');
+        let added = false;
+        for (const f of files) {
+          if (f.type === 'file' && f.name.endsWith('.html') && !knownFiles.has(f.name.toLowerCase())) {
+            const cleanTitle = f.name.replace(/\.html$/i, '').replace(/[-_]+/g, ' ').replace(/\w/g, c => c.toUpperCase());
+            catalog.push({
+              id: 'auto-' + f.name,
+              title: cleanTitle,
+              subtitle: 'HTML5 Game',
+              file: f.name,
+              icon: '🕹️',
+              categories: ['arcade'],
+              badge: 'Auto-Detected',
+              size: 'normal'
+            });
+            added = true;
+          }
+        }
+        if (added) renderGrid();
+      } catch (e) {}
+    }
+
+    function renderGrid() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const grid = document.getElementById('grid');
+      const allGames = [...catalog, ...localGames];
+
+      const cards = allGames.filter(g => {
+        const cats = g.categories || ['arcade'];
+        const matchCat = currentCat === 'all' || cats.includes(currentCat);
+        const text = (g.title + ' ' + (g.subtitle || '') + ' ' + (g.description || '')).toLowerCase();
+        const matchQ = !q || text.includes(q);
+        return matchCat && matchQ;
+      }).map(g => {
+        const isHero = g.size === 'hero';
+        const isWide = g.size === 'wide';
+        const cls = 'tile' + (isHero ? ' hero' : isWide ? ' wide' : '');
+        const bg = g.theme ? `style="background:${g.theme}"` : '';
+        const action = g.isLocal ? `launchLocalGame('${g.id}')` : `launchGame('${g.file}')`;
+
+        if (isHero) {
+          return `
+            <div class="${cls}" ${bg} onclick="${action}">
+              <div class="tile-bg-icon">${g.icon || '🎮'}</div>
+              <div>
+                <div class="badge-row">
+                  ${g.badge ? `<span class="tag hot">${g.badge}</span>` : ''}
+                  <span class="tag">2021 iPad Touch Ready</span>
+                  <span class="tag">HTML5</span>
+                </div>
+                <div class="hero-body">
+                  <h1 class="hero-title">${g.title}</h1>
+                  <p class="hero-desc">${g.description || g.subtitle || ''}</p>
+                </div>
+              </div>
+              <div class="hero-actions" onclick="event.stopPropagation()">
+                <button class="btn-play" onclick="${action}">&#9654; Play ${g.title}</button>
+                ${g.supportsRoomCode ? `
+                  <div class="room-box">
+                    <input id="roomCode" placeholder="CODE" maxlength="4" aria-label="4-letter room code">
+                    <button onclick="joinRoomCode('${g.file}')">Join Room</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="${cls}" ${bg} onclick="${action}">
+            ${g.isLocal ? `<button class="tile-del" title="Remove from this iPad" onclick="deleteLocalGame('${g.id}', event)">&times;</button>` : ''}
+            <div class="badge-row">
+              ${g.isLocal ? `<span class="tag local">Saved on iPad</span>` : (g.badge ? `<span class="tag">${g.badge}</span>` : '')}
+            </div>
+            <div class="tile-icon">${g.icon || '🕹️'}</div>
+            <div>
+              <h3 class="tile-title">${g.title}</h3>
+              <p class="tile-sub">${g.subtitle || 'Tap to play'}</p>
+            </div>
+          </div>
+        `;
+      });
+
+      // Always append the "+ Add HTML Game" quick card at the end
+      cards.push(`
+        <div class="tile add-tile" onclick="openUploader()">
+          <div class="tile-icon" style="margin:0 0 8px;">&#10133;</div>
+          <h3 class="tile-title" style="color:#7ee7ff;">Add HTML Game</h3>
+          <p class="tile-sub">Upload .html file or paste code</p>
+        </div>
+      `);
+
+      grid.innerHTML = cards.join('');
+    }
+
+    function setCat(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    }
+
+    function launchGame(url) {
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+      activeGameUrl = url;
+      const frame = document.getElementById('game-frame');
+      frame.src = url;
+      document.getElementById('player').classList.add('active');
+      frame.onload = () => frame.contentWindow && frame.contentWindow.focus();
+    }
+
+    function launchLocalGame(id) {
+      const game = localGames.find(g => g.id === id);
+      if (!game || !game.html) return;
+      if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+      const blob = new Blob([game.html], { type: 'text/html' });
+      activeBlobUrl = URL.createObjectURL(blob);
+      activeGameUrl = activeBlobUrl;
+      const frame = document.getElementById('game-frame');
+      frame.src = activeBlobUrl;
+      document.getElementById('player').classList.add('active');
+      frame.onload = () => frame.contentWindow && frame.contentWindow.focus();
+    }
+
+    function joinRoomCode(file) {
+      const input = document.getElementById('roomCode');
+      const code = (input ? input.value : '').trim().toUpperCase();
+      if (code.length !== 4) {
+        alert('Enter the 4-letter room code from your classmate.');
+        return;
+      }
+      launchGame((file || 'squad-siege.html') + '?r=' + encodeURIComponent(code));
+    }
+
+    function reloadGame() {
+      const frame = document.getElementById('game-frame');
+      if (frame.contentWindow) frame.contentWindow.location.reload();
+      else frame.src = activeGameUrl;
+    }
+
+    function closeGame() {
+      const frame = document.getElementById('game-frame');
+      frame.src = 'about:blank';
+      document.getElementById('player').classList.remove('active');
+    }
+
+    function openStandalone() {
+      location.href = activeGameUrl;
+    }
+
+    // ---------- EASY UPLOADER FUNCTIONS ----------
+    function openUploader() {
+      document.getElementById('upload-status').textContent = '';
+      document.getElementById('uploader-modal').classList.add('open');
+    }
+
+    function closeUploader() {
+      document.getElementById('uploader-modal').classList.remove('open');
+    }
+
+    function autoSlug() {
+      const title = document.getElementById('up-title').value.trim();
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (slug) {
+        document.getElementById('up-file').value = slug + '.html';
+      }
+    }
+
+    function handleFilePick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      document.getElementById('file-pick-text').innerHTML = '&#9989; Loaded: <b>' + file.name + '</b> (' + Math.round(file.size / 1024) + ' KB)';
+      if (!document.getElementById('up-file').value) {
+        document.getElementById('up-file').value = file.name.toLowerCase().replace(/\s+/g, '-');
+      }
+      if (!document.getElementById('up-title').value) {
+        const clean = file.name.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').replace(/\w/g, c => c.toUpperCase());
+        document.getElementById('up-title').value = clean;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('up-code').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function collectGameForm() {
+      const title = document.getElementById('up-title').value.trim();
+      let file = document.getElementById('up-file').value.trim();
+      const subtitle = document.getElementById('up-sub').value.trim() || 'HTML5 Game';
+      const icon = document.getElementById('up-icon').value.trim() || '🕹️';
+      const size = document.getElementById('up-size').value;
+      const cat = document.getElementById('up-cat').value;
+      const badge = document.getElementById('up-badge').value.trim() || 'New';
+      const html = document.getElementById('up-code').value;
+
+      if (!title) {
+        alert('Please enter a Game Title.');
+        return null;
+      }
+      if (!file) {
+        file = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.html';
+      }
+      if (!file.endsWith('.html')) file += '.html';
+      if (!html || !html.trim()) {
+        alert('Please pick an .html file or paste the HTML code first.');
+        return null;
+      }
+      return {
+        id: file.replace(/\.html$/i, '') + '-' + Date.now().toString(36),
+        title,
+        subtitle,
+        file,
+        icon,
+        size,
+        categories: [cat],
+        badge,
+        html
+      };
+    }
+
+    // Mode 1: Instant Local Save & Play on This iPad (No account or token required)
+    async function saveLocalGame() {
+      const g = collectGameForm();
+      if (!g) return;
+      g.isLocal = true;
+      try {
+        const db = await openDB();
+        const tx = db.transaction('games', 'readwrite');
+        tx.objectStore('games').put(g);
+        tx.oncomplete = async () => {
+          localGames = await loadLocalGames();
+          renderGrid();
+          closeUploader();
+          launchLocalGame(g.id);
+        };
+      } catch (e) {
+        alert('Could not save locally: ' + e.message);
+      }
+    }
+
+    // UTF-8 safe base64 helpers for GitHub API
+    function toBase64UTF8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function ghPutFile(owner, repo, path, contentStr, token, message) {
+      const api = `https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(path)}`;
+      const headers = {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      // Check if file already exists to get its SHA
+      let sha = undefined;
+      const getRes = await fetch(api, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+      const body = {
+        message,
+        content: toBase64UTF8(contentStr)
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(api, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(body)
+      });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || ('GitHub HTTP ' + putRes.status));
+      }
+      return putRes.json();
+    }
+
+    // Mode 2: 1-Tap Live Publish to GitHub Repo (Uploads <game>.html AND updates games.json)
+    async function publishToGitHub() {
+      const g = collectGameForm();
+      if (!g) return;
+
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+      const status = document.getElementById('upload-status');
+
+      if (!owner || !repo || !token) {
+        document.getElementById('gh-box').open = true;
+        status.style.color = '#ff8a80';
+        status.textContent = 'Open GitHub Auto-Publish Settings above and enter your Username, Repo, and Token.';
+        return;
+      }
+
+      // Save credentials in localStorage on this iPad for future 1-tap uploads
+      localStorage.setItem('arcade_gh', JSON.stringify({ owner, repo, token }));
+
+      try {
+        status.style.color = '#7ee7ff';
+        status.textContent = `1/2 Uploading ${g.file} to GitHub...`;
+        await ghPutFile(owner, repo, g.file, g.html, token, `Add game ${g.title}`);
+
+        status.textContent = '2/2 Updating games.json catalog...';
+        const newEntry = {
+          id: g.file.replace(/\.html$/i, ''),
+          title: g.title,
+          subtitle: g.subtitle,
+          file: g.file,
+          icon: g.icon,
+          categories: g.categories,
+          badge: g.badge,
+          size: g.size
+        };
+        const updatedGames = catalog.filter(x => x.file !== g.file);
+        updatedGames.push(newEntry);
+
+        const updatedJson = JSON.stringify({
+          siteTitle: document.getElementById('site-title').textContent,
+          github: { owner, repo, branch: 'main' },
+          games: updatedGames
+        }, null, 2);
+
+        await ghPutFile(owner, repo, 'games.json', updatedJson, token, `Register ${g.title} in games.json`);
+
+        catalog = updatedGames;
+        renderGrid();
+        status.style.color = '#69f0ae';
+        status.textContent = `Success! ${g.title} is live on GitHub. Cloudflare/GitHub Pages will update in ~15 seconds.`;
+      } catch (err) {
+        status.style.color = '#ff8a80';
+        status.textContent = 'Publish error: ' + err.message;
+      }
+    }
+
+    // Auto-forward ?r=CODE invite links directly into Squad Siege
+    const roomParam = new URLSearchParams(location.search).get('r');
+    if (roomParam) {
+      launchGame('squad-siege.html?r=' + encodeURIComponent(roomParam.toUpperCase()));
+    }
+
+    initPortal();
+  </script>
+</body>
+</html>

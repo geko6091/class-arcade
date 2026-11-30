@@ -1,0 +1,61 @@
+{
+  "siteTitle": "CLASS ARCADE",
+  "github": {
+    "owner": "",
+    "repo": "",
+    "branch": "main"
+  },
+  "games": [
+    {
+      "id": "squad-siege",
+      "title": "Squad Siege",
+      "subtitle": "Co-op Wave FPS & 1v1 Duel",
+      "description": "Co-op wave FPS roguelike & 1v1 arena duel. Pick from 5 classes (Gunner, Medic, Tank, Scout, Demo), unlock 23 upgrades, buy weapons, and play with classmates via 4-letter room code or WebRTC LAN.",
+      "file": "squad-siege.html",
+      "icon": "🎯",
+      "categories": [
+        "multiplayer",
+        "fps",
+        "coop",
+        "duel"
+      ],
+      "badge": "Featured #1",
+      "size": "hero",
+      "theme": "linear-gradient(155deg, #132844 0%, #0b1322 100%)",
+      "accent": "#00d2ff",
+      "supportsRoomCode": true
+    },
+    {
+      "id": "squad-siege-duel",
+      "title": "Squad Siege: 1v1",
+      "subtitle": "First to 3 rounds vs friend or Bot",
+      "file": "squad-siege.html",
+      "icon": "⚔️",
+      "categories": [
+        "multiplayer",
+        "fps",
+        "duel"
+      ],
+      "badge": "1v1 Duel",
+      "size": "normal",
+      "theme": "linear-gradient(155deg, #2d1636 0%, #150d22 100%)",
+      "accent": "#c084fc"
+    },
+    {
+      "id": "squad-siege-boss",
+      "title": "Squad Siege: Co-op",
+      "subtitle": "Survive waves & boss every 5th round",
+      "file": "squad-siege.html",
+      "icon": "💀",
+      "categories": [
+        "multiplayer",
+        "fps",
+        "coop"
+      ],
+      "badge": "Co-op Waves",
+      "size": "normal",
+      "theme": "linear-gradient(155deg, #361b16 0%, #1f0e0d 100%)",
+      "accent": "#ff6b35"
+    }
+  ]
+}
